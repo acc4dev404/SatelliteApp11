@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "Space Operation Center API",
+    "description": "Коллекция для тестирования API управления спутниковыми группировками",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /actuator/health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has status UP\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"status\");",
+                  "    pm.expect(jsonData.status).to.equal(\"UP\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Constellations",
+      "item": [
+        {
+          "name": "POST /api/constellations - Создать группировку",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has constellationName\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"constellationName\");",
+                  "    pm.expect(jsonData).to.have.property(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"constellationName\": \"Тест-Группировка\",\n  \"satelliteParams\": [\n    {\n      \"type\": \"COMMUNICATION\",\n      \"name\": \"Тест-Связь\",\n      \"batteryLevel\": 0.85,\n      \"bandwidth\": 500\n    },\n    {\n      \"type\": \"IMAGING\",\n      \"name\": \"Тест-ДЗЗ\",\n      \"batteryLevel\": 0.75,\n      \"resolution\": 2.5\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/constellations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "constellations"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/constellations/satellites - Добавить спутник",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"constellationName\": \"Тест-Группировка\",\n  \"satelliteParam\": {\n    \"type\": \"IMAGING\",\n    \"name\": \"Тест-ДЗЗ-2\",\n    \"batteryLevel\": 0.65,\n    \"resolution\": 1.0\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/constellations/satellites",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "constellations", "satellites"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/constellations/status - Статус всех группировок",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is object\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(typeof jsonData).to.equal(\"object\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/constellations/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "constellations", "status"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/constellations/{name}/status - Статус конкретной группировки",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has constellationName\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"constellationName\");",
+                  "    pm.expect(jsonData).to.have.property(\"satelliteCount\");",
+                  "    pm.expect(jsonData).to.have.property(\"satelliteStatuses\");",
+                  "    pm.expect(jsonData).to.have.property(\"batteryLevels\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/constellations/Тест-Группировка/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "constellations", "Тест-Группировка", "status"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/constellations/{name}/satellites/{satelliteName} - Удалить спутник",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success flag\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"success\");",
+                  "    pm.expect(jsonData).to.have.property(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/constellations/Тест-Группировка/satellites/Тест-ДЗЗ-2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "constellations", "Тест-Группировка", "satellites", "Тест-ДЗЗ-2"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missions",
+      "item": [
+        {
+          "name": "POST /api/missions - Выполнить миссии для группировок",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"constellationNames\": [\"Тест-Группировка\"],\n  \"activateBeforeMission\": true,\n  \"showStatusAfterMission\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/missions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "missions"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/missions/satellite - Выполнить миссию для спутника",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"constellationName\": \"Тест-Группировка\",\n  \"satelliteName\": \"Тест-Связь\",\n  \"activateBeforeMission\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/missions/satellite",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "missions", "satellite"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/missions/full-cycle - Полный цикл миссии",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has constellationName\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"constellationName\");",
+                  "    pm.expect(jsonData).to.have.property(\"satelliteCount\");",
+                  "    pm.expect(jsonData).to.have.property(\"satelliteStatuses\");",
+                  "    pm.expect(jsonData).to.have.property(\"batteryLevels\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"constellationName\": \"Тест-Цикл\",\n  \"satelliteParams\": [\n    {\n      \"type\": \"COMMUNICATION\",\n      \"name\": \"Цикл-Связь\",\n      \"batteryLevel\": 0.9,\n      \"bandwidth\": 1000\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/missions/full-cycle",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "missions", "full-cycle"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overview",
+      "item": [
+        {
+          "name": "GET /api/overview - Сводка по системе",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has expected fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"totalConstellations\");",
+                  "    pm.expect(jsonData).to.have.property(\"totalSatellites\");",
+                  "    pm.expect(jsonData).to.have.property(\"activeSatellites\");",
+                  "    pm.expect(jsonData).to.have.property(\"inactiveSatellites\");",
+                  "    pm.expect(jsonData).to.have.property(\"criticalBatterySatellites\");",
+                  "    pm.expect(jsonData).to.have.property(\"constellations\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "overview"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
